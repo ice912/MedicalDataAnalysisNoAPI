@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>의료 데이터 번역</title>
+  <style>
+    body { font-family: sans-serif; background: #f4f4f9; padding: 20px; display: flex; justify-content: center; }
+    .container { background: white; padding: 20px; border-radius: 10px; width: 100%; max-width: 600px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+    textarea { width: 100%; height: 150px; margin-bottom: 10px; padding: 10px; box-sizing: border-box; border: 1px solid #ccc; }
+    .btn-group { margin-bottom: 20px; }
+    button { background: #4CAF50; color: white; padding: 10px 15px; border: none; cursor: pointer; border-radius: 4px; }
+    button:hover { background: #45a049; }
+    #result { white-space: pre-wrap; background: #eee; padding: 15px; border-radius: 5px; min-height: 50px; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>의료 데이터 무료 번역</h1>
+  <textarea id="inputText" placeholder="영어 의료 데이터를 여기에 붙여넣으세요..."></textarea>
+  <div class="btn-group">
+    <button onclick="analyzeText()">번역하기</button>
+    <button onclick="location.href='/download'" style="background:#2196F3">엑셀 다운로드</button>
+    <button onclick="resetResults()" style="background:#f44336">초기화</button>
+  </div>
+  <div id="result">결과가 여기에 표시됩니다.</div>
+</div>
+
+<script>
+async function analyzeText() {
+  const text = document.getElementById("inputText").value;
+  const resultDiv = document.getElementById("result");
+  
+  if(!text) { alert("내용을 입력해주세요."); return; }
+  
+  resultDiv.innerText = "번역 중...";
+
+  try {
+    const response = await fetch("/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: text })
+    });
+
+    const data = await response.json();
+    resultDiv.innerText = data.result;
+  } catch (error) {
+    resultDiv.innerText = "연결 오류가 발생했습니다.";
+  }
+}
+
+async function resetResults() {
+  if(confirm("데이터를 초기화하시겠습니까?")) {
+    await fetch("/reset", { method: "POST" });
+    document.getElementById("result").innerText = "초기화되었습니다.";
+    document.getElementById("inputText").value = "";
+  }
+}
+</script>
+</body>
+</html>
